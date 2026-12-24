@@ -4,7 +4,7 @@ const GPS = (() => {
 
   function mapa() {
     if (m) return; m = L.map('g-mapa', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false, preferCanvas: true, zoomSnap: .5, maxZoom: 18, fadeAnimation: false });
-    m.setView([40.4, -3.7], 16); teselas().addTo(m); casing = L.polyline([], { color: '#fff', weight: 13, interactive: false }).addTo(m); linea = L.polyline([], { color: '#1d62c4', weight: 8, interactive: false }).addTo(m); capas = L.layerGroup().addTo(m); etiq = L.layerGroup().addTo(m);
+    m.setView([40.4, -3.7], 16); teselas().addTo(m); casing = L.polyline([], { color: '#1f62ee', opacity: .45, weight: 20, interactive: false }).addTo(m); linea = L.polyline([], { color: '#6cc0ff', weight: 8, interactive: false }).addTo(m); capas = L.layerGroup().addTo(m); etiq = L.layerGroup().addTo(m);
   }
   // El mapa gira para que tu dirección quede siempre arriba. Se hace más grande que la pantalla para que no se vean las esquinas
   function gira(g) { giro += ((g - giro) % 360 + 540) % 360 - 180; $('g-mapa').style.transform = `rotate(${-giro}deg)`; caja.style.setProperty('--giro', giro + 'deg'); }
@@ -15,7 +15,7 @@ const GPS = (() => {
     if (todo) { gira(giro - ((giro % 360) + 360) % 360); if (libre) { if (S.pos) m.setView([S.pos.lat, S.pos.lon], m.getZoom(), { animate: false }); } else if (S.r) m.fitBounds(L.latLngBounds(S.r.pts), { padding: [30, 30], animate: false }); else if (S.pos) m.fitBounds(L.latLng(S.pos.lat, S.pos.lon).toBounds(16000), { animate: false }); } else if (S.pos) sigue(true);
   }
   function sigue(ya) {
-    if (!S.yo) S.yo = L.circleMarker([S.pos.lat, S.pos.lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#1d62c4', fillOpacity: 1, interactive: false }); S.yo.setLatLng([S.pos.lat, S.pos.lon]); S.todo ? S.yo.addTo(m) : S.yo.remove(); if (S.todo) return; const v = S.vel, z = v > 85 ? 15 : v > 45 ? 16 : 17; gira(S.rumbo);
+    if (!S.yo) S.yo = L.circleMarker([S.pos.lat, S.pos.lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f7bff', fillOpacity: 1, interactive: false }); S.yo.setLatLng([S.pos.lat, S.pos.lon]); S.todo ? S.yo.addTo(m) : S.yo.remove(); if (S.todo) return; const v = S.vel, z = v > 85 ? 15 : v > 45 ? 16 : 17; gira(S.rumbo);
     if (ya || Math.abs(m.getZoom() - z) >= 1 && Date.now() - S.tz > 6000) { S.tz = Date.now(); m.setView([S.pos.lat, S.pos.lon], z, { animate: false }); } else m.panTo([S.pos.lat, S.pos.lon], { animate: true, duration: 1, easeLinearity: 1 });
   }
   function di(t, urgente) { if (!voz || !('speechSynthesis' in window)) return; if (urgente) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/\b([A-Z]{1,3})-(\d+)/g, (_, a, b) => [...a].join(' ') + ' ' + b)); u.lang = 'es-ES'; const v = speechSynthesis.getVoices().find(x => /^es[-_]ES/.test(x.lang)); if (v) u.voice = v; speechSynthesis.speak(u); }
@@ -25,7 +25,7 @@ const GPS = (() => {
     try {
       const r = await planea([s.pos, ...s.paradas]); if (s !== S) return;
       s.r = r; s.i = 0; s.km = 0; s.fuera = 0; s.dicho = {}; s.sinRuta = false; casing.setLatLngs(r.pts); linea.setLatLngs(r.pts); capas.clearLayers(); const f = s.paradas.at(-1);
-      s.paradas.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 10, color: '#fff', weight: 4, fillColor: p === f ? '#a92f22' : '#0b5d42', fillOpacity: 1, interactive: false }).addTo(capas));
+      s.paradas.forEach(p => L.circleMarker([p.lat, p.lon], { radius: 10, color: '#fff', weight: 4, fillColor: p === f ? '#ff4a36' : '#17b890', fillOpacity: 1, interactive: false }).addTo(capas));
       gasolineras(); if (simula) simula.i = 0; if (s.todo) encuadra(true); s.calculando = false; avanza(s.pos);
     } catch { if (s === S) { s.sinRuta = true; if (!s.r) $('g-txt').textContent = 'No puedo calcular la ruta. Lo intento otra vez en unos segundos.'; } }
     finally { s.calculando = false; }
@@ -110,7 +110,7 @@ const GPS = (() => {
   const GRADOS = { uturn: 180, 'sharp right': 135, right: 90, 'slight right': 40, straight: 0, 'slight left': -40, left: -90, 'sharp left': -135 };
   function flecha(n) {
     if (S.fl === n) return; S.fl = n; const a = GRADOS[n.mod] ?? 0, t = 'fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"';
-    $('g-flecha').innerHTML = n.tipo === 'fin' ? '<path d="M0 18C-14 2-13-16 0-16S14 2 0 18Z" fill="#fff"/><circle cy="-4" r="5" fill="#14503c"/>' : n.tipo === 'rotonda' ? `<circle r="13" ${t}/><path d="M0 22V13" ${t}/><text y="6" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:17px">${+n.salida || ''}</text>` : `<path d="M0 19V2" ${t}/><g transform="translate(0 2) rotate(${a})"><path d="M0 0V-17M-8-10 0-18 8-10" ${t}/></g>`;
+    $('g-flecha').innerHTML = n.tipo === 'fin' ? '<path d="M0 18C-14 2-13-16 0-16S14 2 0 18Z" fill="#fff"/><circle cy="-4" r="5" fill="#1f62ee"/>' : n.tipo === 'rotonda' ? `<circle r="13" ${t}/><path d="M0 22V13" ${t}/><text y="6" text-anchor="middle" style="fill:#fff;font-weight:600;font-size:17px">${+n.salida || ''}</text>` : `<path d="M0 19V2" ${t}/><g transform="translate(0 2) rotate(${a})"><path d="M0 0V-17M-8-10 0-18 8-10" ${t}/></g>`;
   }
   function llega() {
     if (S.libre) { di('Has llegado a ' + S.paradas[0].n, true); S.paradas = []; S.r = null; S.km = 0; S.fl = null; S.avisos = {}; S.ta = Date.now(); S.tg = 0; casing.setLatLngs([]); linea.setLatLngs([]); capas.clearLayers(); $('g-flecha').innerHTML = ''; return; }
@@ -121,7 +121,7 @@ const GPS = (() => {
   async function abre(paradas, demo) {
     if (fuel() === ELEC && !D.C.length) await cargaC().catch(() => {}); para(); mapa(); caja.hidden = false; document.documentElement.classList.add('nav'); $('g-gas').innerHTML = ''; for (const i of ['g-dist', 'g-luego', 'g-hora', 'g-queda']) $(i).textContent = ''; $('g-flecha').innerHTML = ''; $('g-vel').textContent = 0; casing.setLatLngs([]); linea.setLatLngs([]); capas.clearLayers(); etiq.clearLayers();
     S = { paradas: paradas.map(p => ({ ...p })), r: null, pos: null, i: 0, km: 0, vel: 0, rumbo: 0, fuera: 0, tr: 0, tz: 0, tg: 0, dicho: {}, gas: [], todo: false, libre: !paradas.length, hecho: 0, aut: +$('aut').value.replace(/\D/g, '') || 0, avisos: {}, ta: 0 }; $('g-aviso').hidden = $('g-centra').hidden = true; $('g-carriles').innerHTML = ''; S.paradas.forEach(p => { p.id ??= [...D.E, ...D.C].find(e => e.lat === p.lat && e.lon === p.lon)?.id; });
-    const h = new Date().getHours(); caja.classList.toggle('noche', h >= 21 || h < 7); encuadra(false); $('g-fin').focus(); if (voz) di(' '); pantalla(); $('g-txt').textContent = demo ? 'Preparando la demostración…' : 'Buscando tu posición…';
+    encuadra(false); $('g-fin').focus(); if (voz) di(' '); pantalla(); $('g-txt').textContent = demo ? 'Preparando la demostración…' : 'Buscando tu posición…';
     if (demo) { simulacion(demo); return; }
     if (!navigator.geolocation) return sinGps(); const s = S;
     vigila = navigator.geolocation.watchPosition(p => { if (s !== S || S.fin) return; const c = p.coords; if (c.accuracy > 500 && S.r) return; avanza({ lat: c.latitude, lon: c.longitude, prec: c.accuracy, vel: c.speed == null || Number.isNaN(c.speed) ? null : c.speed * 3.6, rumbo: c.heading == null || Number.isNaN(c.heading) ? null : c.heading, t: p.timestamp }); }, e => { if (s === S && (e.code === 1 || !S.pos)) sinGps(e.code); }, { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 });

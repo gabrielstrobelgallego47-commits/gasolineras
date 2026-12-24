@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gasolineras baratas</title>
-<meta name="claude:search" content="Mapa en español con el precio de todas las gasolineras de España y los cargadores eléctricos, con buscador por municipio, provincia, código postal o ubicación. Incluye un GPS con voz que enseña las gasolineras baratas que quedan por delante, enlaza con Google Maps, muestra qué días sale más barato repostar y compara coche eléctrico y de gasolina según los kilómetros. Estilo clásico: fondo blanco, serifa y verde oscuro.">
+<meta name="claude:search" content="Mapa en español con el precio de todas las gasolineras de España y los cargadores eléctricos, con buscador por municipio, provincia, código postal o ubicación. Incluye un GPS con voz que enseña las gasolineras baratas que quedan por delante, enlaza con Google Maps, muestra qué días sale más barato repostar y compara coche eléctrico y de gasolina según los kilómetros. Estilo espacial: negro y azul, con España de noche y cada gasolinera como una luz.">
 <meta name="description" content="Programa tu ruta y mira dónde repostar más barato por el camino, con los precios oficiales de toda España y el tráfico de la DGT, y calcula si te sale mejor un coche eléctrico o de gasolina.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@100..112,400..700&display=swap">
+<meta name="theme-color" content="#02040b">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -136,7 +138,7 @@
 </main>
 <div id="gps" role="dialog" aria-modal="true" aria-label="GPS" hidden>
   <div id="g-mapa"></div>
-  <svg id="g-coche-yo" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="#fff"/><path d="M0-13 10 11 0 6-10 11Z" fill="#1d62c4"/></svg>
+  <svg id="g-coche-yo" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="#fff"/><path d="M0-13 10 11 0 6-10 11Z" fill="#1f62ee"/></svg>
   <div id="g-giro"><svg id="g-flecha" viewBox="-24 -24 48 48" aria-hidden="true"></svg><div><b id="g-dist"></b><span id="g-txt" aria-live="polite">Buscando tu posición…</span><small id="g-luego"></small><span id="g-carriles" aria-hidden="true"></span></div></div>
   <button type="button" id="g-centra" class="lleno" hidden>Volver a centrar</button>
   <div id="g-aviso" role="status" hidden></div>

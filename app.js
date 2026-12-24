@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const FUEL = ['Gasolina 95', 'Gasolina 98', 'Diésel', 'Diésel premium', 'Autogás (GLP)', 'Cargador eléctrico'];
 const ELEC = 5; // en los cargadores p[5] es 1000 menos la potencia, así que ordenar de menor a mayor pone antes los más rápidos
-const COLOR = ['#0b5d42', '#69ab90', '#ece5cb', '#e3a24a', '#a34409'];
+const COLOR = ['#e4faff', '#6fd3ff', '#3a97ff', '#2a5fe6', '#4a48b8']; // las baratas son las luces que más brillan
 const PROV = { '01': 'Álava', '02': 'Albacete', '03': 'Alicante', '04': 'Almería', '05': 'Ávila', '06': 'Badajoz', '07': 'Baleares', '08': 'Barcelona', '09': 'Burgos', 10: 'Cáceres', 11: 'Cádiz', 12: 'Castellón', 13: 'Ciudad Real', 14: 'Córdoba', 15: 'A Coruña', 16: 'Cuenca', 17: 'Girona', 18: 'Granada', 19: 'Guadalajara', 20: 'Gipuzkoa', 21: 'Huelva', 22: 'Huesca', 23: 'Jaén', 24: 'León', 25: 'Lleida', 26: 'La Rioja', 27: 'Lugo', 28: 'Madrid', 29: 'Málaga', 30: 'Murcia', 31: 'Navarra', 32: 'Ourense', 33: 'Asturias', 34: 'Palencia', 35: 'Las Palmas', 36: 'Pontevedra', 37: 'Salamanca', 38: 'Santa Cruz de Tenerife', 39: 'Cantabria', 40: 'Segovia', 41: 'Sevilla', 42: 'Soria', 43: 'Tarragona', 44: 'Teruel', 45: 'Toledo', 46: 'Valencia', 47: 'Valladolid', 48: 'Bizkaia', 49: 'Zamora', 50: 'Zaragoza', 51: 'Ceuta', 52: 'Melilla' };
 const MARCAS = [['Repsol', /REPSOL/], ['Moeve / Cepsa', /MOEVE|CEPSA/], ['BP', /^BP\b/], ['Shell', /SHELL/], ['Galp', /GALP/], ['Plenergy', /PLENERGY|PLENOIL/], ['Ballenoil', /BALLENOIL/], ['Petroprix', /PETROPRIX/], ['Carrefour', /CARREFOUR/], ['Alcampo', /ALCAMPO/], ['Eroski', /EROSKI/], ['Avia', /^AVIA\b/], ['Petronor', /PETRONOR/], ['Campsa', /CAMPSA/], ['Q8', /\bQ8\b/], ['Disa', /^DISA\b/], ['Meroil', /MEROIL/], ['Esclat / Bonpreu', /ESCLAT|BONPREU/], ['E.Leclerc', /LECLERC/]];
 const eur = n => (n / 1000).toLocaleString('es-ES', { minimumFractionDigits: 3 }) + ' €', num = (n, d = 0) => n.toLocaleString('es-ES', { maximumFractionDigits: d, minimumFractionDigits: d, useGrouping: 'always' });
@@ -150,7 +150,7 @@ function pinta(encuadra = true) {
   $('cifras').innerHTML = l.length ? el ? `<div><b>${num(l.length)}</b>sitios para cargar</div><div><b>${num(l.filter(e => e.kw >= 50).length)}</b>rápidos, de 50 kW o más</div>` : `<div><b>${eur(min)}</b>la más barata</div><div><b>${eur(Math.round(media))}</b>media de ${num(l.length)}</div>` : '';
   $('lista').innerHTML = l.length ? l.slice(0, tope).map(e => { const a = abierta(e); return `<li data-id="${e.id}"${e.id === elegida ? ' class="sel"' : ''}><div><button class="ver" type="button">${esc(e.rot)}</button><small>${esc(e.dir)}, ${esc(e.mun)}</small>${el ? `<small>${tomas(e)}</small>` : ''}<small>${e.km != null ? num(e.km, 1) + ' km. ' : ''}${a === true ? '<span class="si">Abierta</span>' : a === false ? '<span class="no">Cerrada ahora</span>' : esc(e.hor)}</small></div><div><div class="precio">${texto(e, f)}</div><div class="maps"><button type="button" class="enl" data-gps="${e.id}">GPS</button> <a href="${mapsIr(e)}" target="_blank" rel="noopener">Google Maps</a></div></div></li>`; }).join('') + (l.length > tope ? '<li><button type="button" class="mas-l">Ver más</button></li>' : '') : `<li><div>No hay ${el ? 'cargadores' : 'gasolineras con ' + FUEL[f].toLowerCase()} que cumplan lo que buscas.${punto ? ' Prueba con más distancia.' : ''}</div></li>`;
   const c = D.cortes[f];
-  $('leyenda').innerHTML = (el ? ['150 kW o más', 'de 50 a 149', 'de 22 a 49', 'menos de 22'] : ['hasta ' + eur(c[0]), 'hasta ' + eur(c[1]), 'hasta ' + eur(c[2]), 'hasta ' + eur(c[3]), 'más']).map((t, i) => `<span><i style="background:${COLOR[i]}"></i>${t}</span>`).join('');
+  $('leyenda').innerHTML = (el ? ['150 kW o más', 'de 50 a 149', 'de 22 a 49', 'menos de 22'] : ['hasta ' + eur(c[0]), 'hasta ' + eur(c[1]), 'hasta ' + eur(c[2]), 'hasta ' + eur(c[3]), 'más']).map((t, i) => `<span><i style="background:${COLOR[i]};color:${COLOR[i]}"></i>${t}</span>`).join('');
   puntos(enRuta || l, f); if (encuadra) enfoca(l);
 }
 
@@ -159,17 +159,46 @@ const ESPANA = [[35.9, -9.4], [43.85, 4.4]];
 const map = L.map('map', { preferCanvas: true, zoomControl: false, tapHold: true, zoomSnap: .5, minZoom: 4, maxZoom: 18 }).fitBounds(ESPANA);
 L.control.zoom({ position: 'bottomright', zoomInTitle: 'Acercar', zoomOutTitle: 'Alejar' }).addTo(map);
 map.createPane('fondo').style.zIndex = 150; map.createPane('ruta').style.zIndex = 390;
-const teselas = () => L.tileLayer('https://www.ign.es/wmts/ign-base?layer=IGNBase-gris&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}', { maxZoom: 18, attribution: '© Instituto Geográfico Nacional' });
-teselas().addTo(map);
-fetch('provincias.json').then(r => r.json()).then(g => L.geoJSON(g, { pane: 'fondo', renderer: L.canvas({ pane: 'fondo' }), interactive: false, style: { fillColor: '#fafbf9', fillOpacity: 1, color: '#b9c4be', weight: 1 } }).addTo(map)).catch(() => {});
+// Mapa base del IGN pasado a noche: cada tono de gris se cambia por un azul (las carreteras, que son blancas, quedan encendidas)
+const NOCHE = (() => {
+  const P = [[0, 236, 244, 255], [90, 190, 212, 248], [150, 116, 150, 212], [195, 28, 48, 90], [222, 12, 22, 46], [240, 9, 17, 37], [247, 13, 25, 52], [252, 34, 60, 112], [255, 58, 98, 168]], t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) { let k = 1; while (P[k][0] < i) k++; const [a, b] = [P[k - 1], P[k]], q = (i - a[0]) / (b[0] - a[0]), c = n => Math.round(a[n] + (b[n] - a[n]) * q); t[i] = 255 << 24 | c(3) << 16 | c(2) << 8 | c(1); } return t;
+})(), MAR = (255 << 24 | 20 << 16 | 7 << 8 | 3) >>> 0;
+const Noche = L.TileLayer.extend({ createTile(coords, listo) {
+  const c = document.createElement('canvas'), img = new Image(); c.width = c.height = 256; c.setAttribute('role', 'presentation'); img.crossOrigin = 'anonymous';
+  img.onload = () => { try { const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(img, 0, 0, 256, 256); const d = x.getImageData(0, 0, 256, 256), o = new Uint32Array(d.data.buffer), p = d.data; for (let i = 0, j = 0; i < o.length; i++, j += 4) { const l = (p[j] * 3 + p[j + 1] * 6 + p[j + 2]) / 10 | 0; o[i] = l > 185 && p[j + 2] - p[j] > 10 ? MAR : NOCHE[l]; } x.putImageData(d, 0, 0); listo(null, c); } catch (e) { listo(e, c); } };
+  img.onerror = () => listo(new Error('tesela'), c); img.src = this.getTileUrl(coords); return c;
+} });
+const teselas = () => new Noche('https://www.ign.es/wmts/ign-base?layer=IGNBase-gris&style=default&tilematrixset=GoogleMapsCompatible&Service=WMTS&Request=GetTile&Version=1.0.0&Format=image/jpeg&TileMatrix={z}&TileCol={x}&TileRow={y}', { maxZoom: 18, attribution: '© Instituto Geográfico Nacional' });
+// De lejos manda la noche y las luces; al acercarse aparece el mapa
+const base = teselas().addTo(map), tenue = () => base.setOpacity(map.getZoom() < 6 ? .4 : map.getZoom() < 7.5 ? .6 : 1); tenue(); map.on('zoomend', tenue);
+fetch('provincias.json').then(r => r.json()).then(g => { const lienzo = L.canvas({ pane: 'fondo' }), pon = style => L.geoJSON(g, { pane: 'fondo', renderer: lienzo, interactive: false, style }).addTo(map); for (const [weight, opacity] of [[26, .05], [15, .1], [7, .22], [3, .6]]) pon({ fill: false, color: '#3f8bff', weight, opacity, lineJoin: 'round' }); pon({ fillColor: '#081329', fillOpacity: 1, color: '#1c3364', weight: 1 }); }).catch(() => {});
+// Las gasolineras son luces: de lejos se suman unas a otras, como las ciudades vistas desde el espacio
+const brillo = {}, halo = c => brillo[c] ??= (() => { const k = document.createElement('canvas'), n = k.width = k.height = 64, x = k.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 'ff'], [.16, 'e6'], [.34, '66'], [.62, '1f'], [1, '00']].forEach(([p, a]) => g.addColorStop(p, c + a)); x.fillStyle = g; x.fillRect(0, 0, n, n); return k; })();
+let encendido = 1;
+const Luces = L.Canvas.extend({ _updateCircle(l) {
+  if (!this._drawing || l._empty()) return; const x = this._ctx, p = l._point, lejos = map.getZoom() < 9; let a = 1, h = l._halo();
+  if (encendido < 1) { const q = Math.min(1, Math.max(0, (encendido * 1.35 - l.options.lejania) / .35)); if (!q) return; a = q; h *= 1 + 1.6 * (1 - q); }
+  x.save(); x.globalAlpha = a * (lejos ? Math.min(.8, .3 + (map.getZoom() - 5) * .17) : .6); x.globalCompositeOperation = 'lighter'; x.drawImage(halo(l.options.fillColor), p.x - h, p.y - h, h * 2, h * 2);
+  if (!lejos) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.beginPath(); x.arc(p.x, p.y, l._radius, 0, 7); x.fillStyle = l.options.fillColor; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#02040b'; x.stroke(); } x.restore();
+} });
+const Luz = L.CircleMarker.extend({ _halo() { return this._radius * (map.getZoom() < 9 ? 3 : 2.6); }, _updateBounds() { const r = this._halo() * 1.1; this._pxBounds = new L.Bounds(this._point.subtract([r, r]), this._point.add([r, r])); } }), luces = new Luces({ tolerance: 4 });
+// Al abrir, España se enciende desde Madrid hacia fuera
+function enciende() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; const t0 = performance.now(); encendido = 0;
+  const paso = t => { encendido = Math.min(1, Math.max(0, (t - t0) / 1700)); if (luces._ctx) { luces._redrawBounds = null; luces._redraw(); } if (encendido < 1) requestAnimationFrame(paso); }; requestAnimationFrame(paso); setTimeout(() => { if (encendido < 1) { encendido = 1; if (luces._ctx) { luces._redrawBounds = null; luces._redraw(); } } }, 4000);
+}
+// El panel flota sobre el mapa: lo que se encuadra tiene que caber en lo que queda a la vista
+const margen = () => innerWidth > 860 && !$('mapa').classList.contains('plegado') ? 432 : 0, encuadraEn = (b, o) => { const alto = innerWidth > 860 ? 80 : 14; return map.fitBounds(b, { paddingTopLeft: [margen() + 24, alto], paddingBottomRight: [24, innerWidth > 860 ? 50 : 14], ...o }); };
+const centraEn = (p, z = map.getZoom(), o) => map.setView(map.unproject(map.project(p, z).subtract([margen() / 2, 0]), z), z, o);
 const capa = L.layerGroup().addTo(map), etis = L.layerGroup().addTo(map); let actuales = [], fActual = 0;
 const tono = (v, f) => { const i = D.cortes[f].findIndex(c => v <= c); return COLOR[i < 0 ? 4 : i]; };
 function puntos(l, f) {
   capa.clearLayers(); actuales = l; fActual = f; const r = tamano();
-  for (let i = l.length - 1; i >= 0; i--) { const e = l[i]; L.circleMarker([e.lat, e.lon], { radius: r, weight: .8, color: '#1b2320', opacity: .6, fillColor: tono(e.p[f], f), fillOpacity: 1 }).on('click', () => muestra(e)).addTo(capa); }
+  for (let i = l.length - 1; i >= 0; i--) { const e = l[i]; new Luz([e.lat, e.lon], { renderer: luces, radius: r, stroke: false, fillColor: tono(e.p[f], f), lejania: Math.min(1, Calculo.km(40.42, -3.7, e.lat, e.lon) / 750) }).on('click', () => muestra(e)).addTo(capa); }
   etiquetas();
 }
-const tamano = () => { const z = map.getZoom(); return z < 6 ? 2.4 : z < 8 ? 3.5 : z < 10 ? 5 : 7; };
+const tamano = () => { const z = map.getZoom(); return z < 6 ? 1.25 : z < 7 ? 1.9 : z < 8 ? 2.6 : z < 10 ? 4 : 6; };
 function etiquetas() {
   etis.clearLayers(); const b = map.getBounds(), usados = [];
   const ver = actuales.filter(e => b.contains([e.lat, e.lon])).sort((a, c) => a.p[fActual] - c.p[fActual]);
@@ -180,21 +209,21 @@ function etiquetas() {
   });
 }
 map.on('zoomend', () => capa.eachLayer(c => c.setRadius(tamano()))); map.on('moveend', etiquetas);
-const senales = L.layerGroup().addTo(map), senal = (t, gira) => L.divIcon({ className: 'sen' + (gira ? ' gira' : ''), iconSize: [26, 24], html: `<svg viewBox="0 0 26 24"><path d="M13 2 24.5 22H1.5Z" fill="${t.g === 3 ? '#c2321f' : t.g === 2 ? '#f0a020' : '#fff'}" stroke="${t.g === 1 ? '#a8590a' : '#fff'}" stroke-width="2" stroke-linejoin="round"/><path d="M13 9v6.5M13 18.5v.6" stroke="${t.g === 3 ? '#fff' : '#1b2320'}" stroke-width="2.4" stroke-linecap="round"/></svg>` });
+const senales = L.layerGroup().addTo(map), senal = (t, gira) => L.divIcon({ className: 'sen' + (gira ? ' gira' : ''), iconSize: [26, 24], html: `<svg viewBox="0 0 26 24"><path d="M13 2 24.5 22H1.5Z" fill="${t.g === 3 ? '#ff4a36' : t.g === 2 ? '#ffb02e' : '#0a152b'}" stroke="${t.g === 1 ? '#f2a65a' : '#02040b'}" stroke-width="2" stroke-linejoin="round"/><path d="M13 9v6.5M13 18.5v.6" stroke="${t.g === 1 ? '#f2a65a' : '#02040b'}" stroke-width="2.4" stroke-linecap="round"/></svg>` });
 function pintaTrafico() {
   senales.clearLayers(); const ruta = Viaje?.trafico?.(), b = map.getBounds(); if (!ruta && map.getZoom() < 9) return;
   (ruta || D.T.filter(t => b.contains([t.lat, t.lon])).slice(0, 80)).forEach(t => L.marker([t.lat, t.lon], { icon: senal(t), title: t.txt, zIndexOffset: 500 }).bindPopup(`<strong>${esc(t.txt)}</strong><small>${esc(donde(t))}</small><small>Según la DGT</small>`).addTo(senales));
 }
 map.on('moveend', pintaTrafico);
 function enfoca(l) {
-  if (zona.tipo === 'todo' || !l.length) return map.fitBounds(ESPANA);
-  if (zona.tipo === 'punto') { const r = +$('radio').value; return map.fitBounds(L.latLng(zona.lat, zona.lon).toBounds(r * 2000)); }
-  map.fitBounds(L.latLngBounds(l.map(e => [e.lat, e.lon])).pad(.05));
+  if (zona.tipo === 'todo' || !l.length) return encuadraEn(ESPANA);
+  if (zona.tipo === 'punto') { const r = +$('radio').value; return encuadraEn(L.latLng(zona.lat, zona.lon).toBounds(r * 2000)); }
+  encuadraEn(L.latLngBounds(l.map(e => [e.lat, e.lon])).pad(.05));
 }
 function muestra(e) {
   elegida = e.id; document.querySelectorAll('#lista li').forEach(li => li.classList.toggle('sel', li.dataset.id === String(e.id)));
   const a = abierta(e);
-  L.popup({ maxWidth: 290, offset: [0, -6] }).setLatLng([e.lat, e.lon]).setContent(`<strong>${esc(e.rot)}</strong><small>${esc(e.dir)}, ${esc(e.mun)}</small><small>${a == null ? '' : a ? '<span class="si">Abierta.</span> ' : '<span class="no">Cerrada ahora.</span> '}${esc(e.hor)}</small>${e.kw ? `<table><tr><td>Potencia máxima</td><td>${num(e.kw)} kW</td></tr><tr><td>Tomas</td><td>${e.n}</td></tr><tr><td>Conector</td><td>${esc(e.con)}</td></tr></table><small>Precio y si está libre: <a href="https://www.mapareve.es/" target="_blank" rel="noopener">mapa REVE</a></small>` : `<table>${e.p.map((p, i) => p ? `<tr><td>${FUEL[i]}</td><td>${eur(p)}</td></tr>` : '').join('')}</table>`}<div class="bot"><button type="button" class="lleno" data-gps="${e.id}">Ir con el GPS</button>${Viaje?.boton?.(e) || ''}<a class="ir2" href="${mapsIr(e)}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>`).openOn(map);
+  L.popup({ maxWidth: 290, autoPanPaddingTopLeft: [margen() + 12, 70], offset: [0, -6] }).setLatLng([e.lat, e.lon]).setContent(`<strong>${esc(e.rot)}</strong><small>${esc(e.dir)}, ${esc(e.mun)}</small><small>${a == null ? '' : a ? '<span class="si">Abierta.</span> ' : '<span class="no">Cerrada ahora.</span> '}${esc(e.hor)}</small>${e.kw ? `<table><tr><td>Potencia máxima</td><td>${num(e.kw)} kW</td></tr><tr><td>Tomas</td><td>${e.n}</td></tr><tr><td>Conector</td><td>${esc(e.con)}</td></tr></table><small>Precio y si está libre: <a href="https://www.mapareve.es/" target="_blank" rel="noopener">mapa REVE</a></small>` : `<table>${e.p.map((p, i) => p ? `<tr><td>${FUEL[i]}</td><td>${eur(p)}</td></tr>` : '').join('')}</table>`}<div class="bot"><button type="button" class="lleno" data-gps="${e.id}">Ir con el GPS</button>${Viaje?.boton?.(e) || ''}<a class="ir2" href="${mapsIr(e)}" target="_blank" rel="noopener">Abrir en Google Maps</a></div>`).openOn(map);
 }
 
 /* ---------- controles ---------- */
@@ -219,9 +248,9 @@ let vigia = null, centrado = true;
 function sueltaMovil() { if (vigia != null) navigator.geolocation.clearWatch(vigia); vigia = null; $('cerca').setAttribute('aria-pressed', 'false'); $('cerca').textContent = 'Cerca de mí'; $('centra').hidden = true; marcaMapa?.remove(); marcaMapa = null; if ($('lugar').placeholder === 'Tu ubicación') $('lugar').placeholder = 'Toda España'; }
 function mueve(p) {
   const { latitude: lat, longitude: lon, accuracy: prec } = p.coords, nueva = !marcaMapa; if (!nueva && prec > 1000) return;
-  if (nueva) { marcaMapa = L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#1d62c4', fillOpacity: 1 }).bindTooltip('Estás aquí').addTo(map); $('lugar').value = ''; guarda('lugar', ''); $('lugar').placeholder = 'Tu ubicación'; } else { marcaMapa.setLatLng([lat, lon]); marcaMapa.bringToFront(); }
+  if (nueva) { marcaMapa = L.circleMarker([lat, lon], { radius: 9, color: '#fff', weight: 3, fillColor: '#1f7bff', fillOpacity: 1 }).bindTooltip('Estás aquí').addTo(map); $('lugar').value = ''; guarda('lugar', ''); $('lugar').placeholder = 'Tu ubicación'; } else { marcaMapa.setLatLng([lat, lon]); marcaMapa.bringToFront(); }
   if (nueva || zona.tipo !== 'punto' || Calculo.km(zona.lat, zona.lon, lat, lon) > .25) { zona = { tipo: 'punto', n: 'tu ubicación', lat, lon }; Viaje?.lista?.() || pinta(nueva); marcaMapa.bringToFront(); }
-  if (!nueva && centrado) map.panTo([lat, lon]);
+  if (!nueva && centrado) centraEn([lat, lon]);
 }
 $('cerca').addEventListener('click', () => {
   aviso(''); if (vigia != null) { sueltaMovil(); zona = { tipo: 'todo' }; return pinta(); }
@@ -230,13 +259,13 @@ $('cerca').addEventListener('click', () => {
   vigia = navigator.geolocation.watchPosition(mueve, no, { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 });
 });
 map.on('dragstart', () => { if (vigia != null) { centrado = false; $('centra').hidden = false; } });
-$('centra').addEventListener('click', () => { centrado = true; $('centra').hidden = true; if (marcaMapa) map.setView(marcaMapa.getLatLng(), Math.max(map.getZoom(), 13)); });
-$('lista').addEventListener('click', ev => { if (ev.target.closest('.mas-l')) { tope += 30; return pinta(false); } if (!ev.target.closest('.ver')) return; const e = porId(ev.target.closest('li').dataset.id); map.setView([e.lat, e.lon], Math.max(map.getZoom(), 14), { animate: false }); muestra(e); if (innerWidth <= 860) $('map').scrollIntoView({ block: 'center' }); });
+$('centra').addEventListener('click', () => { centrado = true; $('centra').hidden = true; if (marcaMapa) centraEn(marcaMapa.getLatLng(), Math.max(map.getZoom(), 13)); });
+$('lista').addEventListener('click', ev => { if (ev.target.closest('.mas-l')) { tope += 30; return pinta(false); } if (!ev.target.closest('.ver')) return; const e = porId(ev.target.closest('li').dataset.id); centraEn([e.lat, e.lon], Math.max(map.getZoom(), 14), { animate: false }); muestra(e); if (innerWidth <= 860) $('map').scrollIntoView({ block: 'center' }); });
 
 (async () => {
   const copia = fetch('precios.json').then(r => r.json()).then(j => { if (!D.vivo) { carga(j); return true; } }).catch(() => {});
   const vivo = trae(); await Promise.race([copia.then(ok => ok || vivo), vivo.then(() => D.E.length ? 1 : copia)]);
-  $('lugar').value = lee('lugar') || ''; pinta();
+  $('lugar').value = lee('lugar') || ''; enciende(); pinta();
   estado(); dispatchEvent(new Event('precios')); if (fuel() === ELEC) cambiaF();
   traeTrafico(); setInterval(() => { if (!document.hidden) { trae(); traeTrafico(); } }, 60000); document.addEventListener('visibilitychange', () => { if (!document.hidden) traeTrafico(); if (!document.hidden && Date.now() - (D.visto || 0) > 60000) trae(); });
 })();
