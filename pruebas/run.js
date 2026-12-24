@@ -1,0 +1,20 @@
+const C = require('../calculo.js'), M = require('../lib/ministerio.js'), a = require('assert');
+a(Math.abs(C.km(40.4168, -3.7038, 41.3874, 2.1686) - 505) < 6, 'Madrid-Barcelona');
+a.equal(C.abierta('L-D: 24H', 3, 100), true); a.equal(C.abierta('L-V: 06:00-22:00; S: 07:00-15:00; D: 08:00-14:00', 5, 16 * 60), false);
+a.equal(C.abierta('L-V: 06:00-22:00; S: 07:00-15:00', 6, 600), false); a.equal(C.abierta('L-S: 07:00-14:00 y 16:00-20:00', 0, 15 * 60), false); a.equal(C.abierta('L-S: 07:00-14:00 y 16:00-20:00', 0, 17 * 60), true);
+a.equal(C.abierta('V: 22:00-06:00', 5, 300), true); a.equal(C.abierta('V: 22:00-06:00', 4, 300), false); a.equal(C.abierta('', 1, 1), null);
+a.deepEqual(C.ahora('Europe/Madrid', new Date('2026-12-24T23:30:00Z')), [4, 30]); a.deepEqual(C.ahora('Atlantic/Canary', new Date('2026-12-24T23:30:00Z')), [3, 1410]);
+const r = C.recorrido([[40, -3], [40, -2]]); a(Math.abs(r.at(-1)[2] - 85.2) < .3);
+const c = C.cercaDeRuta(r, [{ lat: 40.018, lon: -2.5 }, { lat: 40.2, lon: -2.5 }], 3); a.equal(c.length, 1); a(Math.abs(c[0].sep - 2) < .1 && Math.abs(c[0].en - 42.6) < .5);
+const d = { km: 15000, anos: 10, pub: 0, extra: 6000, ayuda: 0, punto: 1000, litro: 1.5, cg: 6, ce: 20, casa: .15, fuera: .5, te: 100, tg: 200, seg: 0 }, x = C.coches(d);
+a.equal(Math.round(x.te), 7000 + 4500 + 1000); a.equal(Math.round(x.tg), 13500 + 2000); a.equal(Math.round(x.corte), 10000); a(Math.abs(C.coches({ ...d, km: x.corte }).ahorro) < 1e-6);
+a.equal(C.coches({ ...d, extra: -5000, punto: 0 }).siempre, 'e'); a.equal(C.coches({ ...d, casa: 1 }).siempre, 'g');
+const s = []; for (let i = 0; i < 70; i++) { const t = new Date(Date.UTC(2026, 0, 5 + i)); s.push([t.toISOString().slice(0, 10), t.getUTCDay() === 1 ? 1430 : 1500]); } const w = C.porDia(s); a.equal(w.indexOf(Math.min(...w)), 0); a(Math.abs(w[0] + 6) < 1e-6);
+const pts = [[40, -3], [40.01, -3], [40.01, -2.98]], ac = C.acumula(pts), q = C.encaja(pts, ac, 40.0101, -2.99, 0); a(Math.abs(q.dist - 11) < 1 && q.i === 1 && Math.abs(q.rumbo - 90) < 1); a(C.encaja(pts, ac, 40.02, -2.99, 1).dist > 1000);
+const paso = (type, modifier, x = {}) => ({ distance: 500, duration: 30, name: 'Calle A', maneuver: { type, modifier, exit: x.exit }, ...x });
+const ind = C.indicaciones([{ steps: [paso('depart', 'left'), paso('new name', 'straight'), paso('roundabout', 'right', { exit: 2 }), paso('exit roundabout', 'right'), paso('off ramp', 'slight right', { exits: '12', destinations: 'A-3, E-901: Valencia, Arganda, X' }), paso('arrive', 'right')] }]);
+a.deepEqual(ind.pasos.map(p => p.txt), ['En la rotonda, toma la segunda salida por Calle A', 'Toma la salida 12 hacia Valencia, Arganda', 'Has llegado a tu destino']); a.equal(ind.pasos[0].km, 1);
+const j = { Fecha: '1/1/2026 10:00:00', ListaEESSPrecio: [{ IDEESS: '1', Latitud: '40,5', 'Longitud (WGS84)': '-3,5', 'Precio Gasolina 95 E5': '1,459', 'Tipo Venta': 'P', IDProvincia: '28', IDMunicipio: '1', Municipio: 'X', 'C.P.': '28001' }, { IDEESS: '2', Latitud: '40,5', 'Longitud (WGS84)': '-3,5', 'Precio Gasolina 95 E5': '1,000', 'Tipo Venta': 'R', IDProvincia: '28', IDMunicipio: '1' }] };
+const k = M.compacta(j); a.equal(k.e.length, 2); a.deepEqual(k.e[0][9], [1459, 0, 0, 0, 0]); a.equal(k.e[1][8], 0); a.equal(M.medias(j).p['28'][0], 1459);
+try { const p = require('../precios.json'), h = require('../historico.json'); a(p.e.length > 10000 && new Set(p.e.map(e => e[0])).size === p.e.length); a(h.length > 300 && h.every(q => q.n[0] > 900 && q.n[0] < 2500)); console.log('Datos:', p.fecha, p.e.length, 'gasolineras,', h.length, 'días'); } catch (e) { if (e.code !== 'MODULE_NOT_FOUND') throw e; console.log('Sin datos guardados todavía'); }
+console.log('Todo bien');
