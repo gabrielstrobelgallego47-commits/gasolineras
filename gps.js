@@ -146,7 +146,7 @@ const GPS = (() => {
     if (ev.target.closest('[data-no]')) { $('g-aviso').hidden = true; return; } const b = ev.target.closest('[data-para]'); if (!b || !S || S.calculando) return; $('g-aviso').hidden = true;
     const e = porId(b.dataset.para), d = S.libre ? null : S.paradas.at(-1), ya = S.paradas.slice(0, S.libre ? 1 : -1).some(p => p.id === e.id); if (d?.id === e.id) return; S.hg = '';
     if (ya && S.libre) { S.paradas = []; S.r = null; S.km = 0; casing.setLatLngs([]); linea.setLatLngs([]); capas.clearLayers(); S.fl = null; $('g-flecha').innerHTML = ''; S.tg = 0; return avanza(S.pos); }
-    const en = p => S.gas.find(x => x.e.id === p.id)?.en ?? 0;
+    const en = p => S.r ? Calculo.encaja(S.r.pts, S.r.ac, p.lat, p.lon).km : 0;
     S.paradas = [...(ya ? [] : [{ ...punto(e), id: e.id }]), ...S.paradas.slice(0, S.libre ? 0 : -1).filter(p => p.id !== e.id)].sort((a, b) => en(a) - en(b)).concat(d ? [d] : []); calcula(ya ? 'Quitando la parada…' : 'Añadiendo la parada…');
   };
   $('g-gas').addEventListener('click', toca); $('g-aviso').addEventListener('click', toca);

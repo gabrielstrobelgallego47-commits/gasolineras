@@ -11,3 +11,5 @@ Mapa de precios de las gasolineras de España, paradas baratas en ruta, evoluci�
 - `node pruebas/run.js` comprueba cálculos y datos.
 
 En Vercel basta con importar el repositorio y pulsar Deploy.
+
+`motor.js`: tipo de motor, consumo y coste de cada ruta (idea del archivo ruta-motor.html de Gabriel).

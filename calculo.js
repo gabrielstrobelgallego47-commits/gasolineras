@@ -101,6 +101,12 @@ const Calculo = (() => {
       corte: porKm * fijo > 0 ? fijo / (porKm * d.anos) : null, siempre: porKm * fijo > 0 ? null : porKm > 0 || fijo < 0 ? 'e' : 'g' };
   }
 
+  // Litros, kWh y euros de una ruta. Un enchufable hace primero `autonomia` km con luz; eur es null si falta el precio del litro
+  function gasto({ km, litros, kwh, autonomia, precioL, precioK }) {
+    const e = kwh ? Math.min(km, autonomia) : 0, k = e * kwh / 100, l = (km - e) * litros / 100;
+    return { kwh: k, l, eur: l && !(precioL > 0) ? null : k * precioK + (l ? l * precioL : 0) };
+  }
+
   // Cuánto se aparta cada día de la semana de la media de su semana, en céntimos. serie: [[AAAA-MM-DD, milésimas]]
   function porDia(serie) {
     const m = new Map(serie), s = Array.from({ length: 7 }, () => [0, 0]);
@@ -110,6 +116,6 @@ const Calculo = (() => {
     }
     return s.map(([t, n]) => n ? t / n / 10 : null);
   }
-  return { nombre, rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
+  return { gasto, nombre, rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
 })();
 if (typeof module !== 'undefined') module.exports = Calculo;

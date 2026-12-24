@@ -34,12 +34,20 @@
         <label for="lugar">Calle, municipio, provincia o código postal<span class="in"><input id="lugar" autocomplete="off" placeholder="Toda España"></span></label>
         <button type="button" id="cerca" aria-pressed="false">Cerca de mí</button>
       </form>
+      <div id="otra-parada" class="de-ruta"><button type="button" class="enl" id="b-via">Añadir otra parada</button><label for="via" id="c-via" hidden>Parada<span class="in"><input id="via" autocomplete="off" placeholder="Calle, pueblo o ciudad"></span></label></div>
+      <fieldset class="motor"><legend>Tu motor</legend><div id="motores"></div><label for="enchufe" class="chk" id="c-enchufe" hidden><input type="checkbox" id="enchufe">Se enchufa</label></fieldset>
       <div class="filtros">
-        <label for="fuel">Qué necesitas<select id="fuel"><option value="0">Gasolina 95</option><option value="1">Gasolina 98</option><option value="2">Diésel</option><option value="3">Diésel premium</option><option value="4">Autogás (GLP)</option><option value="5">Cargador eléctrico</option></select></label>
         <label for="radio" class="de-cerca">Distancia<select id="radio"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
-        <button type="button" class="de-ruta" data-conduce>GPS sin destino</button>
+        <button type="button" class="de-ruta sin" data-conduce>GPS sin destino</button>
       </div>
-      <details class="mas-op"><summary>Más opciones</summary><div class="filtros">
+      <details class="mas-op"><summary>Consumo y más</summary><div class="filtros">
+        <label for="fuel" id="c-fuel">Carburante<select id="fuel"><option value="0">Gasolina 95</option><option value="1">Gasolina 98</option><option value="2">Diésel</option><option value="3">Diésel premium</option><option value="4">Autogás (GLP)</option><option value="5">Cargador eléctrico</option></select></label>
+        <label for="m-l" id="cm-l">Gasta cada 100 km<span class="in"><input id="m-l" inputmode="decimal" autocomplete="off"><span>litros</span></span></label>
+        <label for="m-k" id="cm-k">Gasta cada 100 km<span class="in"><input id="m-k" inputmode="decimal" autocomplete="off"><span>kWh</span></span></label>
+        <label for="m-p" id="cm-p">Precio de la luz<span class="in"><input id="m-p" inputmode="decimal" autocomplete="off"><span>€/kWh</span></span></label>
+        <label for="m-a" id="cm-a">Hace con luz<span class="in"><input id="m-a" inputmode="numeric" autocomplete="off"><span>km</span></span></label>
+        <label for="salida" class="de-ruta">Sales<select id="salida"><option value="">Ahora</option><option value="h">A otra hora</option></select></label>
+        <label for="s-hora" class="de-ruta" id="c-hora" hidden>Día y hora<input type="datetime-local" id="s-hora"></label>
         <label for="desvio" class="de-ruta">Desvío máximo<select id="desvio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="8">8 km</option></select></label>
         <label for="aut" class="de-ruta">Te queda depósito para<span class="in"><input id="aut" inputmode="numeric" autocomplete="off" placeholder="No lo sé"><span>km</span></span></label>
         <label for="orden" class="de-cerca">Ordenar por<select id="orden"><option value="precio">Precio</option><option value="compensa">Lo que más compensa</option><option value="km">Distancia</option></select></label>
@@ -57,7 +65,7 @@
     </div>
     <div id="accion" class="de-ruta" hidden></div>
   </div>
-  <div class="der"><div id="map" aria-label="Mapa de gasolineras, cargadores y tráfico"></div><button type="button" id="centra" class="lleno" hidden>Centrar en mí</button><div class="leyenda" id="leyenda"></div></div>
+  <div class="der"><button type="button" id="plega" aria-expanded="true" aria-label="Plegar el panel" title="Plegar el panel"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div id="capas" role="group" aria-label="Qué ver en el mapa" hidden><button type="button" data-capa="gas">Gasolineras</button><button type="button" data-capa="luz">Cargadores</button></div><div id="map" aria-label="Mapa de gasolineras, cargadores y tráfico"></div><button type="button" id="centra" class="lleno" hidden>Centrar en mí</button><div class="leyenda" id="leyenda"></div></div>
 </section>
 
 <section class="band" id="cuando">
@@ -117,7 +125,7 @@
     <p>«Abiertas ahora» sale del horario que declara cada gasolinera y no tiene en cuenta los festivos. Las distancias de la lista son en línea recta.</p>
     <p>Los cargadores salen del registro oficial que publica cada día la <a href="https://nap.dgt.es/dataset/puntos-de-recarga-electrica-para-vehiculos">DGT</a>, CC BY. No incluye el precio ni si están libres: eso lo tienes en el <a href="https://www.mapareve.es/">mapa REVE</a>.</p>
     <p>Los cortes, obras, accidentes y vehículos parados son las <a href="https://nap.dgt.es/">incidencias de tráfico de la DGT</a>, que la web pide cada dos minutos. En Cataluña y el País Vasco el tráfico lo llevan otros organismos y puede faltar información.</p>
-    <p>El gasto de cada ruta usa los litros cada 100 km que pongas en el comparador de coches.</p>
+    <p>El gasto de cada ruta sale de los kilómetros, tu consumo y el precio medio del carburante por el camino. El consumo y el precio de la luz que vienen puestos son de ejemplo: cámbialos en «Consumo y más». Un híbrido que se enchufa gasta primero los kilómetros con luz que indiques.</p>
     <p>El GPS recomienda la gasolinera abierta más barata que tengas por delante en los próximos 100 km, o hasta donde te llegue el depósito. Con cargadores, la más potente. El ahorro es en 40 litros, frente a la media de las que quedan por delante.</p>
     <p>El GPS no conoce el tráfico, los cortes ni los límites de velocidad: manda siempre la señalización. Prográmalo antes de arrancar y deja la pantalla encendida, porque el navegador lo detiene si bloqueas el móvil. Tu posición no se guarda; solo se envía a OSRM para calcular la ruta.</p>
     <p>En la comparación de coches, el precio del litro es la media de hoy. El sobreprecio de compra y el del seguro son ejemplos: cámbialos por los tuyos. Los demás valores salen de <a href="https://www.motor.es/noticias/coche-electrico-ahorro-euros-100000-kilometros-gasolina-2026115912.html">Motor.es con datos de la OCU</a> (taller y cargador), <a href="https://www.hibridosyelectricos.com/coches/hasta-1000-ahorro-ano-en-espana-diferencia-entre-convivir-con-coche-electrico-gasolina-equivalente_89234_102.html">Híbridos y Eléctricos con datos del ICCT</a> (consumos) y <a href="https://electroverse.com/es-ES/community/ev-blogs-and-guides/cuanto-cuesta-cargar-un-coche-electrico-en-espana">Electroverse</a> (recarga). No cuenta la reventa, los impuestos ni el aparcamiento.</p>
@@ -142,6 +150,7 @@
 <script src="leaflet.js"></script>
 <script src="calculo.js"></script>
 <script src="app.js"></script>
+<script src="motor.js"></script>
 <script src="viaje.js"></script>
 <script src="gps.js"></script>
 <script src="cuando.js"></script>

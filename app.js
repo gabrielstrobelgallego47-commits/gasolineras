@@ -201,7 +201,7 @@ function muestra(e) {
 const guarda = (k, v) => { try { localStorage.setItem('gas-' + k, v); } catch {} }, lee = k => { try { return localStorage.getItem('gas-' + k); } catch { return null; } };
 const aviso = t => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 $('marca').insertAdjacentHTML('beforeend', MARCAS.map(m => `<option>${m[0]}</option>`).join(''));
-async function cambiaF() { if (fuel() === ELEC && !D.C.length) { $('estado').textContent = 'Cargando los cargadores…'; try { await cargaC(); } catch { $('fuel').value = '0'; aviso('No se han podido cargar los cargadores. Prueba otra vez en un momento.'); } } estado(); pinta(false); dispatchEvent(new Event('precios')); }
+async function cambiaF() { if (fuel() === ELEC && !D.C.length) { $('estado').textContent = 'Cargando los cargadores…'; try { await cargaC(); } catch { Motor.falla(); aviso('No se han podido cargar los cargadores. Prueba otra vez en un momento.'); } } estado(); pinta(false); dispatchEvent(new Event('precios')); }
 function modo(m) { $('mapa').dataset.modo = m; document.querySelectorAll('.modos button').forEach(b => b.setAttribute('aria-pressed', b.dataset.modo === m)); map.invalidateSize(); if (D.E.length) pinta(false); pintaTrafico(); }
 document.querySelector('.modos').addEventListener('click', ev => { const b = ev.target.closest('button'); if (!b) return; modo(b.dataset.modo); dispatchEvent(new Event('modo')); if (b.dataset.modo === 'cerca' && D.E.length) pinta(); });
 for (const k of ['fuel', 'radio', 'orden', 'marca', 'kw']) { const v = lee(k); if (v != null && [...$(k).options].some(o => o.value === v)) $(k).value = v; $(k).addEventListener('change', () => { guarda(k, $(k).value); k === 'fuel' ? cambiaF() : pinta(k === 'radio'); }); }
