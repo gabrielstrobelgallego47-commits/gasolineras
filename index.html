@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gasolineras baratas</title>
-<meta name="claude:search" content="Mapa en español con el precio de todas las gasolineras de España, con buscador por municipio, provincia, código postal o ubicación. Incluye un GPS con voz que enseña las gasolineras baratas que quedan por delante, enlaza con Google Maps, muestra qué días sale más barato repostar y compara coche eléctrico y de gasolina según los kilómetros. Estilo clásico: fondo blanco, serifa y verde oscuro.">
-<meta name="description" content="Encuentra la gasolinera más barata cerca de ti o en tu ruta, con los precios oficiales de toda España, y calcula si te sale mejor un coche eléctrico o de gasolina.">
+<meta name="claude:search" content="Mapa en español con el precio de todas las gasolineras de España y los cargadores eléctricos, con buscador por municipio, provincia, código postal o ubicación. Incluye un GPS con voz que enseña las gasolineras baratas que quedan por delante, enlaza con Google Maps, muestra qué días sale más barato repostar y compara coche eléctrico y de gasolina según los kilómetros. Estilo clásico: fondo blanco, serifa y verde oscuro.">
+<meta name="description" content="Programa tu ruta y mira dónde repostar más barato por el camino, con los precios oficiales de toda España y el tráfico de la DGT, y calcula si te sale mejor un coche eléctrico o de gasolina.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="estilo.css">
@@ -13,40 +13,51 @@
 <body>
 <header class="band top">
   <a href="#mapa" class="marca">Gasolineras baratas</a>
-  <nav><a href="#mapa">Mapa</a><a href="#viaje">Tu viaje</a><a href="#cuando">Cuándo repostar</a><a href="#coche">Eléctrico o gasolina</a><a href="#fuentes">Fuentes</a></nav>
+  <nav><a href="#mapa">Ruta y mapa</a><a href="#cuando">Cuándo repostar</a><a href="#coche">Eléctrico o gasolina</a><a href="#fuentes">Fuentes</a></nav>
 </header>
 <main>
-<section class="band" id="mapa">
-  <div class="cab">
-    <h1>¿Dónde está más barata ahora?</h1>
-    <p id="estado" role="status">Cargando precios…</p>
+<section class="app" id="mapa" data-modo="ruta">
+  <div class="panel">
+    <div class="arriba">
+      <h1 class="de-ruta">¿A dónde vas?</h1>
+      <h2 class="de-cerca">¿Dónde reposto?</h2>
+      <div class="modos" role="group" aria-label="Qué quieres hacer"><button type="button" data-modo="ruta" aria-pressed="true">Ruta</button><button type="button" data-modo="cerca" aria-pressed="false">Buscar cerca</button></div>
+      <form id="f-viaje" class="de-ruta">
+        <div class="trayecto">
+          <label for="desde"><span>Desde</span><span class="in"><input id="desde" autocomplete="off" placeholder="Tu ubicación"></span></label>
+          <label for="hasta"><span>Hasta</span><span class="in"><input id="hasta" autocomplete="off" enterkeyhint="go" placeholder="Calle, pueblo o ciudad"></span></label>
+          <button type="button" id="cambia" aria-label="Cambiar la salida por la llegada" title="Cambiar la salida por la llegada"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M8 20V5M4 9l4-4 4 4M16 4v15M12 15l4 4 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+        <button class="lleno">Ver la ruta</button>
+      </form>
+      <form id="buscar" class="de-cerca">
+        <label for="lugar">Calle, municipio, provincia o código postal<span class="in"><input id="lugar" autocomplete="off" placeholder="Toda España"></span></label>
+        <button type="button" id="cerca" aria-pressed="false">Cerca de mí</button>
+      </form>
+      <div class="filtros">
+        <label for="fuel">Qué necesitas<select id="fuel"><option value="0">Gasolina 95</option><option value="1">Gasolina 98</option><option value="2">Diésel</option><option value="3">Diésel premium</option><option value="4">Autogás (GLP)</option><option value="5">Cargador eléctrico</option></select></label>
+        <label for="radio" class="de-cerca">Distancia<select id="radio"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
+        <button type="button" class="de-ruta" data-conduce>GPS sin destino</button>
+      </div>
+      <details class="mas-op"><summary>Más opciones</summary><div class="filtros">
+        <label for="desvio" class="de-ruta">Desvío máximo<select id="desvio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="8">8 km</option></select></label>
+        <label for="aut" class="de-ruta">Te queda depósito para<span class="in"><input id="aut" inputmode="numeric" autocomplete="off" placeholder="No lo sé"><span>km</span></span></label>
+        <label for="orden" class="de-cerca">Ordenar por<select id="orden"><option value="precio">Precio</option><option value="compensa">Lo que más compensa</option><option value="km">Distancia</option></select></label>
+        <label for="marca" id="c-marca">Marca<select id="marca"><option value="">Todas</option></select></label>
+        <label for="kw" id="c-kw" hidden>Potencia mínima<select id="kw"><option value="0">Cualquiera</option><option value="50">50 kW, rápido</option><option value="150">150 kW, ultrarrápido</option></select></label>
+        <label for="abiertas" class="chk"><input type="checkbox" id="abiertas">Abiertas ahora</label>
+      </div></details>
+      <p id="aviso" class="aviso" role="alert" hidden></p>
+    </div>
+    <div class="abajo">
+      <div id="recientes" class="de-ruta"></div>
+      <div id="r-viaje" class="de-ruta" aria-live="polite"></div>
+      <div id="cifras" class="cifras"></div><ol id="lista" class="lista de-cerca"></ol>
+      <p id="estado" role="status">Cargando precios…</p>
+    </div>
+    <div id="accion" class="de-ruta" hidden></div>
   </div>
-  <form id="buscar" class="barra">
-    <label for="lugar" class="ancho">Dónde: calle, municipio, provincia o código postal<span class="in"><input id="lugar" autocomplete="off" placeholder="Toda España"></span></label>
-    <button type="button" id="cerca">Cerca de mí</button>
-    <label for="fuel">Carburante<select id="fuel"><option value="0">Gasolina 95</option><option value="1">Gasolina 98</option><option value="2">Diésel</option><option value="3">Diésel premium</option><option value="4">Autogás (GLP)</option></select></label>
-    <label for="radio">Distancia<select id="radio"><option value="5">5 km</option><option value="10" selected>10 km</option><option value="25">25 km</option><option value="50">50 km</option></select></label>
-    <label for="marca">Marca<select id="marca"><option value="">Todas</option></select></label>
-    <label for="orden">Ordenar por<select id="orden"><option value="precio">Precio</option><option value="compensa">Lo que más compensa</option><option value="km">Distancia</option></select></label>
-    <label for="abiertas" class="chk"><input type="checkbox" id="abiertas">Abiertas ahora</label>
-  </form>
-  <p id="aviso" class="aviso" role="alert" hidden></p>
-  <div class="plano">
-    <div class="lado"><div id="cifras" class="cifras"></div><ol id="lista" class="lista"></ol></div>
-    <div class="der"><div id="map" aria-label="Mapa de gasolineras"></div><div class="leyenda" id="leyenda"></div></div>
-  </div>
-</section>
-
-<section class="franja band" id="viaje">
-  <h2>GPS con gasolineras baratas</h2>
-  <p>Escribe a dónde vas. El GPS te guía con voz, vuelve a calcular la ruta si te desvías y te enseña las gasolineras más baratas que tienes por delante.</p>
-  <form id="f-viaje" class="barra">
-    <label for="desde" class="ancho">Desde<span class="in"><input id="desde" autocomplete="off" placeholder="Tu ubicación"></span></label>
-    <label for="hasta" class="ancho">Hasta<span class="in"><input id="hasta" autocomplete="off" placeholder="Calle, municipio o lugar"></span></label>
-    <label for="desvio">Desvío máximo<select id="desvio"><option value="1">1 km</option><option value="3" selected>3 km</option><option value="8">8 km</option></select></label>
-    <button class="lleno">Ver la ruta</button>
-  </form>
-  <div id="r-viaje" aria-live="polite"></div>
+  <div class="der"><div id="map" aria-label="Mapa de gasolineras, cargadores y tráfico"></div><button type="button" id="centra" class="lleno" hidden>Centrar en mí</button><div class="leyenda" id="leyenda"></div></div>
 </section>
 
 <section class="band" id="cuando">
@@ -104,6 +115,10 @@
     <p>Los precios son los que las gasolineras comunican al <a href="https://geoportalgasolineras.es/">Ministerio</a>, que los renueva cada media hora. Esta web comprueba cada minuto si hay precios nuevos. El precio que manda es siempre el del surtidor.</p>
     <p>No aparecen las gasolineras que solo venden a socios o clientes, ni los precios tan bajos que parecen un error. «Lo que más compensa» suma a 40 litros el gasto de ir y volver, con un consumo de 6,5 litros cada 100 km y un 30 % más de distancia que en línea recta.</p>
     <p>«Abiertas ahora» sale del horario que declara cada gasolinera y no tiene en cuenta los festivos. Las distancias de la lista son en línea recta.</p>
+    <p>Los cargadores salen del registro oficial que publica cada día la <a href="https://nap.dgt.es/dataset/puntos-de-recarga-electrica-para-vehiculos">DGT</a>, CC BY. No incluye el precio ni si están libres: eso lo tienes en el <a href="https://www.mapareve.es/">mapa REVE</a>.</p>
+    <p>Los cortes, obras, accidentes y vehículos parados son las <a href="https://nap.dgt.es/">incidencias de tráfico de la DGT</a>, que la web pide cada dos minutos. En Cataluña y el País Vasco el tráfico lo llevan otros organismos y puede faltar información.</p>
+    <p>El gasto de cada ruta usa los litros cada 100 km que pongas en el comparador de coches.</p>
+    <p>El GPS recomienda la gasolinera abierta más barata que tengas por delante en los próximos 100 km, o hasta donde te llegue el depósito. Con cargadores, la más potente. El ahorro es en 40 litros, frente a la media de las que quedan por delante.</p>
     <p>El GPS no conoce el tráfico, los cortes ni los límites de velocidad: manda siempre la señalización. Prográmalo antes de arrancar y deja la pantalla encendida, porque el navegador lo detiene si bloqueas el móvil. Tu posición no se guarda; solo se envía a OSRM para calcular la ruta.</p>
     <p>En la comparación de coches, el precio del litro es la media de hoy. El sobreprecio de compra y el del seguro son ejemplos: cámbialos por los tuyos. Los demás valores salen de <a href="https://www.motor.es/noticias/coche-electrico-ahorro-euros-100000-kilometros-gasolina-2026115912.html">Motor.es con datos de la OCU</a> (taller y cargador), <a href="https://www.hibridosyelectricos.com/coches/hasta-1000-ahorro-ano-en-espana-diferencia-entre-convivir-con-coche-electrico-gasolina-equivalente_89234_102.html">Híbridos y Eléctricos con datos del ICCT</a> (consumos) y <a href="https://electroverse.com/es-ES/community/ev-blogs-and-guides/cuanto-cuesta-cargar-un-coche-electrico-en-espana">Electroverse</a> (recarga). No cuenta la reventa, los impuestos ni el aparcamiento.</p>
     <p>El <a href="https://www.mintur.gob.es/es-es/gabineteprensa/notasprensa/2026/documents/20260804%20np%20apertura%20ventanilla%20plan%20auto+.pdf">Plan Auto+</a> da a particulares hasta 4.500 € por un turismo eléctrico. Se puede pedir hasta el 31 de diciembre de 2026 o hasta que se acabe el dinero.</p>
@@ -114,7 +129,9 @@
 <div id="gps" role="dialog" aria-modal="true" aria-label="GPS" hidden>
   <div id="g-mapa"></div>
   <svg id="g-coche-yo" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="#fff"/><path d="M0-13 10 11 0 6-10 11Z" fill="#1d62c4"/></svg>
-  <div id="g-giro"><svg id="g-flecha" viewBox="-24 -24 48 48" aria-hidden="true"></svg><div><b id="g-dist"></b><span id="g-txt" aria-live="polite">Buscando tu posición…</span><small id="g-luego"></small></div></div>
+  <div id="g-giro"><svg id="g-flecha" viewBox="-24 -24 48 48" aria-hidden="true"></svg><div><b id="g-dist"></b><span id="g-txt" aria-live="polite">Buscando tu posición…</span><small id="g-luego"></small><span id="g-carriles" aria-hidden="true"></span></div></div>
+  <button type="button" id="g-centra" class="lleno" hidden>Volver a centrar</button>
+  <div id="g-aviso" role="status" hidden></div>
   <div id="g-gas"></div>
   <div id="g-pie">
     <div class="vel"><b id="g-vel">0</b><small>km/h</small></div>

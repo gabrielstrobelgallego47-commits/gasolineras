@@ -4,7 +4,7 @@
   $('prov').insertAdjacentHTML('beforeend', Object.entries(PROV).sort((a, b) => a[1].localeCompare(b[1], 'es')).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')); $('prov').value = lee('prov') || '';
   function pintaH() {
     if (!H.length || !D.E.length) return;
-    const f = fuel(), z = $('prov').value, hoy = mediaDe(f, z), s = H.map(d => [d.f, (z ? d.p[z] : d.n)?.[f] || 0]).filter(x => x[1]);
+    const f = fuel() === ELEC ? 0 : fuel(), z = $('prov').value, hoy = mediaDe(f, z), s = H.map(d => [d.f, (z ? d.p[z] : d.n)?.[f] || 0]).filter(x => x[1]);
     const donde = z ? 'en ' + PROV[z] : 'en España', que = FUEL[f].toLowerCase(); if (s.length < 30 || !hoy) { $('veredicto').textContent = `No hay datos suficientes de ${que} ${donde}.`; $('g-hist').innerHTML = $('g-dias').innerHTML = ''; return; }
     const mes = s.slice(-30).reduce((a, x) => a + x[1], 0) / Math.min(30, s.length), dif = (hoy - mes) / 10, uf = D.vivo ? iso(Date.now()) : D.fecha.slice(0, 10).split('/').reverse().join('-');
     $('veredicto').innerHTML = `${FUEL[f]} ${donde}: ${eur(Math.round(hoy))} de media. ${Math.abs(dif) < .5 ? 'Es lo normal del último mes.' : `Son <b>${num(Math.abs(dif), 1)} céntimos ${dif < 0 ? 'menos' : 'más'}</b> que la media del último mes.`}`;

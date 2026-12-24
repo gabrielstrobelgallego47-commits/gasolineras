@@ -62,6 +62,10 @@ const Calculo = (() => {
   }
   const LADO = { 'uturn': 'Cambia de sentido', 'sharp right': 'Gira del todo a la derecha', 'right': 'Gira a la derecha', 'slight right': 'Gira ligeramente a la derecha', 'straight': 'Sigue recto', 'slight left': 'Gira ligeramente a la izquierda', 'left': 'Gira a la izquierda', 'sharp left': 'Gira del todo a la izquierda' };
   const ORD = ['', 'primera', 'segunda', 'tercera', 'cuarta', 'quinta', 'sexta', 'séptima', 'octava'];
+  // Carriles antes de la maniobra: qué dirección tiene cada uno y si sirve. Solo si hay alguno que no sirva
+  const carril = (l, mod) => l && l.length > 1 && l.some(x => x.valid) && l.some(x => !x.valid) ? l.map(x => ({ ok: x.valid, dir: x.valid && x.indications.includes(mod) ? mod : x.indications[0] === 'none' ? 'straight' : x.indications[0] })) : null;
+  // Las dos carreteras con más kilómetros de la ruta, para distinguirla de las otras
+  function nombre(patas) { const m = new Map(); patas.forEach(p => p.steps.forEach(s => { const v = s.ref ? s.ref.split(';')[0].trim() : s.name; if (v) m.set(v, (m.get(v) || 0) + s.distance); })); const l = [...m].sort((a, b) => b[1] - a[1]), t = patas.reduce((a, p) => a + p.distance, 0); return l.slice(0, 2).filter((x, i) => !i || x[1] > t * .15).map(x => x[0]).join(' y '); }
   // Convierte las maniobras de OSRM en indicaciones. Quita las que no piden hacer nada (cambio de nombre de la calle, seguir recto)
   function indicaciones(patas) {
     const out = [], calles = []; let k = 0, t = 0;
@@ -78,7 +82,7 @@ const Calculo = (() => {
       else if (m.type === 'fork') txt = `Mantente ${der ? 'a la derecha' : izq ? 'a la izquierda' : 'en el centro'}${hacia}`;
       else if (m.type === 'end of road') txt = `Al final de la calle, ${(LADO[m.modifier] || 'Sigue recto').toLowerCase()}${a}`;
       else if (/^(turn|continue)$/.test(m.type) && m.modifier !== 'straight') txt = LADO[m.modifier] + a;
-      if (txt) out.push({ km: k, seg: t, txt, tipo: /round|rotary/.test(m.type) ? 'rotonda' : m.type === 'arrive' ? 'fin' : 'giro', mod: m.modifier || 'straight', salida: m.exit, parada: m.type === 'arrive' ? n : null });
+      if (txt) out.push({ carriles: carril(s.intersections?.[0]?.lanes, m.modifier), km: k, seg: t, txt, tipo: /round|rotary/.test(m.type) ? 'rotonda' : m.type === 'arrive' ? 'fin' : 'giro', mod: m.modifier || 'straight', salida: m.exit, parada: m.type === 'arrive' ? n : null });
       k += s.distance / 1000; t += s.duration;
     }));
     return { pasos: out, calles, km: k, seg: t };
@@ -106,6 +110,6 @@ const Calculo = (() => {
     }
     return s.map(([t, n]) => n ? t / n / 10 : null);
   }
-  return { rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
+  return { nombre, rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
 })();
 if (typeof module !== 'undefined') module.exports = Calculo;
