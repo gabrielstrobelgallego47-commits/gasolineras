@@ -52,7 +52,7 @@ const tiempo = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ?
       + (tr.length ? `<h3>Tráfico en tu ruta</h3><ul class="inci">${tr.map(x => `<li class="g${x.e.g}"><strong>${esc(x.e.txt)}</strong><small>${esc(donde(x.e))}. A ${num(x.en, x.en < 10 ? 1 : 0)} km de la salida</small></li>`).join('')}</ul>${r.tr.length > tr.length ? `<p class="nota">Y ${r.tr.length - tr.length} más, marcados en el mapa.</p>` : ''}` : !recta && D.T.length ? `<p class="nota">La DGT no marca incidencias en esta ruta.${l.some(x => /^(01|08|17|20|25|43|48)$/.test(x.e.prov)) ? ' Casi no publica las de Cataluña y el País Vasco.' : ''}</p>` : '')
       + `<div class="cab-l"><h3>${el ? 'Dónde cargar' : 'Dónde repostar'}</h3><select id="v-orden" aria-label="Ordenar">${Object.entries(ORDEN).map(([k, o]) => `<option value="${k}"${k === orden ? ' selected' : ''}>${k === 'precio' && el ? 'Más potentes' : o[0]}</option>`).join('')}</select></div><p class="nota">${l.length ? `${num(l.length)} ${el ? 'cargadores rápidos' : 'gasolineras con ' + FUEL[f].toLowerCase()} por el camino. ${ah > .5 ? `En la más barata ahorras ${num(ah, 2)} € en 40 litros frente a la media.` : ''}` : `No hay ${el ? 'cargadores rápidos' : 'gasolineras con ' + FUEL[f].toLowerCase()} tan cerca de la ruta. Prueba con más desvío en «Consumo y más».`}</p>
 <ol class="lista">${sel.map(x => { const a = abierta(x.e); return `<li><div><button type="button" class="ver" data-mira="${esc(x.e.id)}">${esc(x.e.rot)}</button><small>${esc(x.e.mun)}. ${recta ? '' : `En el km ${num(x.en)}, `}a ${num(x.sep, 1)} km de la ${recta ? 'línea recta' : 'ruta'}</small><small>${el ? tomas(x.e) : a === true ? '<span class="si">Abierta</span>' : a === false ? '<span class="no">Cerrada ahora</span>' : esc(x.e.hor)}</small></div><div><div class="precio">${texto(x.e, f)}</div><div class="maps">${recta ? '' : `<button type="button" class="enl" data-parada="${esc(x.e.id)}">Añadir parada</button>`}</div></div></li>`; }).join('')}</ol>${libres.length > sel.length ? '<button type="button" data-mas>Ver más</button>' : ''}<button type="button" data-quita>Quitar la ruta</button>`;
-    $('accion').hidden = recta; $('accion').innerHTML = recta ? '' : `<p><b>${tiempo(r.seg)}</b> <span>Llegas ${llega(r.seg)} sin tráfico</span></p><div class="bot"><button type="button" class="lleno" data-ruta="ir">Empezar</button><button type="button" data-ruta="demo">Ver simulación</button><a class="ir2" href="${google()}" target="_blank" rel="noopener">Google Maps</a></div>`;
+    $('accion').hidden = recta; $('accion').innerHTML = recta ? '' : `<p><b>${tiempo(r.seg)}</b> <span>Llegas ${llega(r.seg)} sin tráfico</span></p><div class="bot"><button type="button" class="lleno" data-ruta="ir">Empezar</button><button type="button" data-ruta="demo">Ver simulación</button><a class="ir2" href="${google()}" target="_blank" rel="noopener">Google Maps</a><button type="button" class="ir2 enl" data-comparte>Compartir</button></div>`;
     pinta(false); pintaTrafico(); if (encuadra) { map.invalidateSize(); encuadraEn(L.latLngBounds(r.pts), { animate: false }); }
   }
   function elige(i) { if (V?.rutas[i]) { V.n = i; prepara(); muestra_(); } }
@@ -68,7 +68,21 @@ const tiempo = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ?
   const rec = () => { try { return JSON.parse(lee('recientes')) || []; } catch { return []; } };
   const recuerda = b => { if (b.n !== 'Tu ubicación') guarda('recientes', JSON.stringify([{ n: b.n, lat: b.lat, lon: b.lon }, ...rec().filter(x => x.n !== b.n)].slice(0, 5))); };
   function recientes() { const l = V ? [] : rec(); $('recientes').innerHTML = l.length ? `<h3>Recientes</h3><ul>${l.map((x, i) => `<li><button type="button" data-rec="${i}">${esc(x.n)}</button></li>`).join('')}</ul>` : ''; }
-  function ve(b) { modo('ruta'); elegido.hasta = { tipo: 'punto', ...b }; $('hasta').value = b.n; busca(); }
+  function ve(b) { modo('ruta'); elegido.hasta = { tipo: 'punto', ...b }; $('hasta').value = b.n; return busca(); }
+  // Compartir: el enlace lleva el destino, las paradas y, solo si la escribiste, la salida. Va detrás de # y no llega al servidor
+  const enlaceRuta = () => { const u = new URLSearchParams(), p = e => `${e.lat.toFixed(5)},${e.lon.toFixed(5)},${e.n || e.rot}`; u.set('a', p(V.b)); if ($('desde').value.trim()) u.set('de', p(V.a)); V.paradas.forEach(e => u.append('p', p(e))); return `${location.origin}${location.pathname}#ruta?${u}`; };
+  async function comparte() {
+    const url = enlaceRuta(), b = $('accion').querySelector('[data-comparte]');
+    try { if (navigator.share) return await navigator.share({ title: 'Ruta a ' + V.b.n, url }); await navigator.clipboard.writeText(url); b.textContent = 'Enlace copiado'; }
+    catch (e) { if (e.name !== 'AbortError') aviso('No he podido compartir el enlace.'); }
+  }
+  async function abreEnlace() {
+    if (!location.hash.startsWith('#ruta?')) return;
+    const u = new URLSearchParams(location.hash.slice(6)), lee_ = t => { const m = /^(-?\d+\.\d+),(-?\d+\.\d+),([\s\S]{1,120})$/.exec(t || ''); return m && +m[1] > 27 && +m[1] < 44.5 && +m[2] > -19 && +m[2] < 5 ? { tipo: 'punto', lat: +m[1], lon: +m[2], n: m[3] } : null; }, b = lee_(u.get('a')), de = lee_(u.get('de'));
+    if (!b) return; history.replaceState(null, '', location.pathname); elegido.desde = de; $('desde').value = de ? de.n : ''; await ve(b);
+    for (const x of u.getAll('p').slice(0, 5).map(lee_).filter(Boolean)) await parada(D.E.find(e => Calculo.km(e.lat, e.lon, x.lat, x.lon) < .01 && e.rot === x.n) || { id: 'l' + x.lat + x.lon, rot: x.n, lat: x.lat, lon: x.lon, lugar: true });
+  }
+  addEventListener('precios', abreEnlace, { once: true }); addEventListener('hashchange', () => D.E.length && abreEnlace());
   $('recientes').addEventListener('click', ev => { const t = ev.target.closest('[data-rec]'); if (t) ve(rec()[+t.dataset.rec]); });
 
   completa('desde', false, () => $('hasta').value.trim() ? busca() : $('hasta').focus()); completa('hasta', false, () => { $('hasta').blur(); busca(); });
@@ -86,8 +100,8 @@ const tiempo = s => { const m = Math.max(1, Math.round(s / 60)); return m < 60 ?
   const otra = () => { if (V) { prepara(); muestra_(); } };
   for (const k of ['desvio', 'marca', 'kw', 'abiertas']) $(k).addEventListener('change', otra); addEventListener('precios', otra); addEventListener('motor', otra); addEventListener('trafico', otra); addEventListener('modo', () => { $('accion').hidden = !V || V.recta; dibujo[V && $('mapa').dataset.modo === 'ruta' ? 'addTo' : 'removeFrom'](map); if (enModo()) muestra_(true); });
   document.addEventListener('click', ev => {
-    const b = ev.target.closest('[data-ruta],[data-parada],[data-gps],[data-conduce],[data-camino],[data-mira],[data-ir],[data-quita],[data-mas]'); if (!b) return; const d = b.dataset;
-    if (d.ruta) GPS.abre([...V.paradas.map(punto), V.b], d.ruta === 'demo' ? V.a : null); else if (d.parada) parada(V?.paradas.find(e => String(e.id) === d.parada) || porId(d.parada)); else if ('mas' in d) { cuantas += 12; muestra_(); } else if (d.gps) GPS.abre([punto(porId(d.gps))]); else if ('quita' in d) { $('hasta').value = ''; elegido.hasta = null; turno++; quita(); pinta(false); pintaTrafico(); encuadraEn(ESPANA); } else if ('conduce' in d) GPS.abre([]); else if (d.camino) elige(+d.camino);
+    const b = ev.target.closest('[data-ruta],[data-parada],[data-gps],[data-conduce],[data-camino],[data-mira],[data-ir],[data-quita],[data-mas],[data-comparte]'); if (!b) return; const d = b.dataset;
+    if ('comparte' in d) comparte(); else if (d.ruta) GPS.abre([...V.paradas.map(punto), V.b], d.ruta === 'demo' ? V.a : null); else if (d.parada) parada(V?.paradas.find(e => String(e.id) === d.parada) || porId(d.parada)); else if ('mas' in d) { cuantas += 12; muestra_(); } else if (d.gps) GPS.abre([punto(porId(d.gps))]); else if ('quita' in d) { $('hasta').value = ''; elegido.hasta = null; turno++; quita(); pinta(false); pintaTrafico(); encuadraEn(ESPANA); } else if ('conduce' in d) GPS.abre([]); else if (d.camino) elige(+d.camino);
     else if (d.mira) { const e = porId(d.mira); centraEn([e.lat, e.lon], 14, { animate: false }); muestra(e); if (innerWidth <= 860) $('map').scrollIntoView({ block: 'center' }); }
     else if (d.ir) { const [lat, lon] = d.ir.split(',').map(Number); map.closePopup(); ve({ n: d.n, lat, lon }); }
   });

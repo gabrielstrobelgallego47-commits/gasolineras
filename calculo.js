@@ -116,6 +116,12 @@ const Calculo = (() => {
     }
     return s.map(([t, n]) => n ? t / n / 10 : null);
   }
-  return { gasto, nombre, rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
+  // Festivos de toda España (no los autonómicos ni locales). fecha: AAAA-MM-DD. El Viernes Santo sale del domingo de Pascua
+  function festivo(f) {
+    const a = +f.slice(0, 4), g = a % 19, c = a / 100 | 0, h = (c - (c / 4 | 0) - ((8 * c + 13) / 25 | 0) + 19 * g + 15) % 30, i = h - (h / 28 | 0) * (1 - (29 / (h + 1) | 0) * ((21 - g) / 11 | 0)), j = (a + (a / 4 | 0) + i + 2 - c + (c / 4 | 0)) % 7, l = i - j;
+    const mes = 3 + ((l + 40) / 44 | 0), dia = l + 28 - 31 * (mes / 4 | 0), santo = new Date(Date.UTC(a, mes - 1, dia - 2)).toISOString().slice(5, 10);
+    return ['01-01', '01-06', '05-01', '08-15', '10-12', '11-01', '12-06', '12-08', '12-25', santo].includes(f.slice(5, 10));
+  }
+  return { festivo, gasto, nombre, rumbo, acumula, encaja, indicaciones, metros, dicho, km, abierta, ahora, recorrido, cercaDeRuta, coches, porDia };
 })();
 if (typeof module !== 'undefined') module.exports = Calculo;

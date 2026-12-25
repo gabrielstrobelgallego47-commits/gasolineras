@@ -174,13 +174,16 @@ const teselas = () => new Noche('https://www.ign.es/wmts/ign-base?layer=IGNBase-
 const base = teselas().addTo(map), tenue = () => base.setOpacity(map.getZoom() < 6 ? .4 : map.getZoom() < 7.5 ? .6 : 1); tenue(); map.on('zoomend', tenue);
 fetch('provincias.json').then(r => r.json()).then(g => { const lienzo = L.canvas({ pane: 'fondo' }), pon = style => L.geoJSON(g, { pane: 'fondo', renderer: lienzo, interactive: false, style }).addTo(map); for (const [weight, opacity] of [[26, .05], [15, .1], [7, .22], [3, .6]]) pon({ fill: false, color: '#3f8bff', weight, opacity, lineJoin: 'round' }); pon({ fillColor: '#081329', fillOpacity: 1, color: '#1c3364', weight: 1 }); }).catch(() => {});
 // Las gasolineras son luces: de lejos se suman unas a otras, como las ciudades vistas desde el espacio
-const brillo = {}, halo = c => brillo[c] ??= (() => { const k = document.createElement('canvas'), n = k.width = k.height = 64, x = k.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32); [[0, 'ff'], [.16, 'e6'], [.34, '66'], [.62, '1f'], [1, '00']].forEach(([p, a]) => g.addColorStop(p, c + a)); x.fillStyle = g; x.fillRect(0, 0, n, n); return k; })();
+const brillo = {}, halo = (c, n) => brillo[c + n] ??= (() => { const k = document.createElement('canvas'); k.width = k.height = n; const x = k.getContext('2d'), m = n / 2, g = x.createRadialGradient(m, m, 0, m, m, m); [[0, 'ff'], [.16, 'e6'], [.34, '66'], [.62, '1f'], [1, '00']].forEach(([p, a]) => g.addColorStop(p, c + a)); x.fillStyle = g; x.fillRect(0, 0, n, n); return k; })(); // un dibujo por color y tamaño, para no reescalar en cada punto
 let encendido = 1;
-const Luces = L.Canvas.extend({ _updateCircle(l) {
-  if (!this._drawing || l._empty()) return; const x = this._ctx, p = l._point, lejos = map.getZoom() < 9; let a = 1, h = l._halo();
+// save/restore una sola vez por repintado: hacerlo en cada una de las 11.000 luces frenaba mucho el móvil
+const Luces = L.Canvas.extend({ _draw() { this._ctx.save(); L.Canvas.prototype._draw.call(this); this._ctx.restore(); },
+  // De lejos los halos son manchas suaves: pintarlos a media resolución en pantallas densas cuesta la cuarta parte y se ve igual
+  _update() { if (this._map._animatingZoom && this._bounds) return; L.Renderer.prototype._update.call(this); const b = this._bounds, k = this._container, t = b.getSize(), m = this._m = L.Browser.retina && this._map.getZoom() >= 9 ? 2 : 1; L.DomUtil.setPosition(k, b.min); k.width = m * t.x; k.height = m * t.y; k.style.width = t.x + 'px'; k.style.height = t.y + 'px'; if (m > 1) this._ctx.scale(m, m); this._ctx.translate(-b.min.x, -b.min.y); this.fire('update'); }, _updateCircle(l) {
+  if (!this._drawing || l._empty() || !this._bounds.intersects(l._pxBounds)) return; const x = this._ctx, p = l._point, lejos = map.getZoom() < 9; let a = 1, h = l._halo();
   if (encendido < 1) { const q = Math.min(1, Math.max(0, (encendido * 1.35 - l.options.lejania) / .35)); if (!q) return; a = q; h *= 1 + 1.6 * (1 - q); }
-  x.save(); x.globalAlpha = a * (lejos ? Math.min(.8, .3 + (map.getZoom() - 5) * .17) : .6); x.globalCompositeOperation = 'lighter'; x.drawImage(halo(l.options.fillColor), p.x - h, p.y - h, h * 2, h * 2);
-  if (!lejos) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.beginPath(); x.arc(p.x, p.y, l._radius, 0, 7); x.fillStyle = l.options.fillColor; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#02040b'; x.stroke(); } x.restore();
+  x.globalAlpha = a * (lejos ? Math.min(.8, .3 + (map.getZoom() - 5) * .17) : .6); x.globalCompositeOperation = 'lighter'; x.drawImage(halo(l.options.fillColor, Math.max(4, Math.round(h * 2 * this._m))), p.x - h, p.y - h, h * 2, h * 2);
+  if (!lejos) { x.globalCompositeOperation = 'source-over'; x.globalAlpha = a; x.beginPath(); x.arc(p.x, p.y, l._radius, 0, 7); x.fillStyle = l.options.fillColor; x.fill(); x.lineWidth = 1.5; x.strokeStyle = '#02040b'; x.stroke(); }
 } });
 const Luz = L.CircleMarker.extend({ _halo() { return this._radius * (map.getZoom() < 9 ? 3 : 2.6); }, _updateBounds() { const r = this._halo() * 1.1; this._pxBounds = new L.Bounds(this._point.subtract([r, r]), this._point.add([r, r])); } }), luces = new Luces({ tolerance: 4 });
 // Al abrir, España se enciende desde Madrid hacia fuera
@@ -264,6 +267,7 @@ $('lista').addEventListener('click', ev => { if (ev.target.closest('.mas-l')) { 
 
 (async () => {
   const copia = fetch('precios.json').then(r => r.json()).then(j => { if (!D.vivo) { carga(j); return true; } }).catch(() => {});
+  if (Calculo.festivo(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Madrid' }).format())) { $('festivo').textContent = 'Hoy es festivo. Los horarios son los de un día normal: confirma que está abierta antes de desviarte.'; $('festivo').hidden = false; }
   const vivo = trae(); await Promise.race([copia.then(ok => ok || vivo), vivo.then(() => D.E.length ? 1 : copia)]);
   $('lugar').value = lee('lugar') || ''; enciende(); pinta();
   estado(); dispatchEvent(new Event('precios')); if (fuel() === ELEC) cambiaF();

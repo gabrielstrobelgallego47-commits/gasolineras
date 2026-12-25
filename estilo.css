@@ -124,3 +124,5 @@ main{position:relative}.app{position:relative;display:block;height:100dvh;min-he
 @media(max-width:860px){.app{--p:0px;display:flex;height:auto;min-height:0;overflow:visible}.app .der{position:relative;inset:auto}.panel{display:contents}.top{position:static;background:none;padding:10px 16px 0}nav a{color:var(--soft)}.arriba{background:linear-gradient(#02040b,#050c1c)}#capas{top:8px;left:8px}#centra{top:10px;left:50%}.leyenda{left:8px;bottom:8px;max-width:calc(100% - 66px)}#accion{border-radius:14px 14px 0 0;border-top-color:#2b4a86;box-shadow:0 -10px 40px #000a}}
 #accion .bot>button{padding-inline:12px}
 @media(max-width:860px){nav{gap:0 13px;font-size:14px;font-stretch:100%}.marca{font-size:23px}.panel{max-height:none}}
+/* Cuatro acciones de la ruta: dos botones arriba y dos enlaces debajo */
+#accion .bot{display:grid;grid-template-columns:1fr 1fr;gap:6px 8px;align-items:center}#accion .bot>.ir2{text-align:center;padding-block:8px}

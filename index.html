@@ -9,6 +9,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira:wdth,wght@100..112,400..700&display=swap">
 <meta name="theme-color" content="#02040b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icono-32.png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gasolineras baratas">
+<meta property="og:description" content="España de noche, con el precio de cada gasolinera. Programa tu ruta y mira dónde repostar.">
+<meta property="og:image" content="https://gasolineras-livid.vercel.app/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="estilo.css">
 </head>
@@ -58,6 +66,7 @@
         <label for="abiertas" class="chk"><input type="checkbox" id="abiertas">Abiertas ahora</label>
       </div></details>
       <p id="aviso" class="aviso" role="alert" hidden></p>
+      <p id="festivo" class="nota" hidden></p>
     </div>
     <div class="abajo">
       <div id="recientes" class="de-ruta"></div>
